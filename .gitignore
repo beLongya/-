@@ -1,0 +1,11 @@
+.gradle/
+.gradle-home/
+.kotlin/
+.android-sdk/
+.idea/
+build/
+local.properties
+*.iml
+captures/
+app/build/
+app/schemas/
