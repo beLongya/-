@@ -1,5 +1,6 @@
 package com.self.moneybook.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -33,7 +34,8 @@ data class CategoryEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val type: String,
-    val color: Long
+    val color: Long,
+    @ColumnInfo(defaultValue = "NULL") val parentName: String? = null
 )
 
 data class CategoryTotal(

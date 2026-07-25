@@ -13,9 +13,6 @@ interface MoneyBookDao {
     @Query("SELECT * FROM transactions WHERE dateEpochDay BETWEEN :start AND :end ORDER BY dateEpochDay DESC, createdAtMillis DESC")
     fun observeTransactionsForMonth(start: Long, end: Long): Flow<List<TransactionEntity>>
 
-    @Query("SELECT * FROM transactions ORDER BY dateEpochDay DESC, createdAtMillis DESC")
-    fun observeAllTransactions(): Flow<List<TransactionEntity>>
-
     @Insert
     suspend fun insertTransaction(transaction: TransactionEntity)
 
@@ -31,11 +28,14 @@ interface MoneyBookDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertMonthlyPlan(plan: MonthlyPlanEntity)
 
-    @Query("SELECT * FROM categories ORDER BY type, id")
+    @Query("SELECT * FROM categories ORDER BY type, parentName, id")
     fun observeCategories(): Flow<List<CategoryEntity>>
 
     @Query("SELECT COUNT(*) FROM categories")
     suspend fun categoryCount(): Int
+
+    @Query("SELECT COUNT(*) FROM categories WHERE parentName IS NOT NULL")
+    suspend fun childCategoryCount(): Int
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertCategories(categories: List<CategoryEntity>)
@@ -43,6 +43,9 @@ interface MoneyBookDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertCategory(category: CategoryEntity)
 
-    @Delete
-    suspend fun deleteCategory(category: CategoryEntity)
+    @Query(
+        "DELETE FROM categories " +
+            "WHERE id = :id OR (type = :type AND parentName = :name)"
+    )
+    suspend fun deleteCategoryFamily(id: Long, type: String, name: String)
 }
